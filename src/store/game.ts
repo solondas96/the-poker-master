@@ -6,6 +6,8 @@ import { createSecureSeed } from '../engine/rng';
 import { createGame, gameReducer } from '../engine/reducer';
 import type { Action, GameAction, GameState, Player } from '../engine/types';
 import { describeEvents, speakerOf, type SpeakerOf } from './announce';
+import { freshEventsOf } from './batch';
+import type { HandEvent } from '../engine/types';
 
 export const HERO_SEAT = 0;
 export const STARTING_STACK = 1000;
@@ -50,6 +52,11 @@ export interface GameStore {
   heroDeadline: number | null;
   /** Plain-English log of recent events. Newest last. */
   log: string[];
+  /**
+   * The events from the most recent state change. The id changes on every change, so effects
+   * can react to a batch even when it has the same events as an earlier one.
+   */
+  batch: { id: number; events: readonly HandEvent[] };
   dispatch: (action: GameAction) => GameState;
   heroAct: (action: Action) => boolean;
   heroTimeout: () => void;
@@ -76,6 +83,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   preAction: null,
   heroDeadline: null,
   log: [],
+  batch: { id: 0, events: [] },
 
   dispatch: (action) => {
     const prev = get().game;
@@ -83,13 +91,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     if (next === prev) return prev;
 
     const speaker: SpeakerOf = speakerOf(next.players, HERO_SEAT);
-    const sameHand =
-      prev.hand !== null && next.hand !== null && prev.hand.handNumber === next.hand.handNumber;
-    const freshEvents = next.hand
-      ? sameHand && prev.hand
-        ? next.hand.events.slice(prev.hand.events.length)
-        : next.hand.events
-      : [];
+    const freshEvents = freshEventsOf(prev, next);
     const lines = describeEvents(freshEvents, speaker);
     const deadline = nextDeadline(prev, next, get().heroDeadline);
 
@@ -97,6 +99,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       game: next,
       heroDeadline: deadline,
       log: [...s.log, ...lines].slice(-LOG_LIMIT),
+      batch: { id: s.batch.id + 1, events: freshEvents },
     }));
     return next;
   },

@@ -11,12 +11,48 @@ export const SPEED_FACTOR: Record<GameSpeed, number> = {
 
 export interface SettingsStore {
   speed: GameSpeed;
+  sfxOn: boolean;
+  sfxVolume: number;
+  musicOn: boolean;
+  haptics: boolean;
+  reactions: boolean;
+  reducedMotion: boolean;
   setSpeed: (speed: GameSpeed) => void;
+  setSfxOn: (on: boolean) => void;
+  setSfxVolume: (volume: number) => void;
+  setMusicOn: (on: boolean) => void;
+  setHaptics: (on: boolean) => void;
+  setReactions: (on: boolean) => void;
+  setReducedMotion: (on: boolean) => void;
 }
 
 export const useSettings = create<SettingsStore>()((set) => ({
   speed: 'normal',
+  sfxOn: true,
+  sfxVolume: 0.8,
+  musicOn: false,
+  haptics: true,
+  reactions: true,
+  reducedMotion: false,
   setSpeed: (speed) => {
     set({ speed });
+  },
+  setSfxOn: (sfxOn) => {
+    set({ sfxOn });
+  },
+  setSfxVolume: (volume) => {
+    set({ sfxVolume: Math.min(1, Math.max(0, volume)) });
+  },
+  setMusicOn: (musicOn) => {
+    set({ musicOn });
+  },
+  setHaptics: (haptics) => {
+    set({ haptics });
+  },
+  setReactions: (reactions) => {
+    set({ reactions });
+  },
+  setReducedMotion: (reducedMotion) => {
+    set({ reducedMotion });
   },
 }));

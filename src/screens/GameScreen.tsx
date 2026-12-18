@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { ActionBar } from '../components/controls/ActionBar';
+import { TableEffects } from '../components/effects/TableEffects';
 import { ActionTimer } from '../components/hud/ActionTimer';
 import { HandResult } from '../components/hud/HandResult';
 import { Table } from '../components/table';
 import { Button } from '../components/ui';
 import { useAutoNextHand } from '../hooks/useAutoNextHand';
+import { useTableAudio } from '../hooks/useTableAudio';
 import { useBotDriver } from '../hooks/useBotDriver';
 import { useHeroTurn } from '../hooks/useHeroTurn';
 import { speakerOf, summarizeResult } from '../store/announce';
@@ -35,6 +37,7 @@ export function GameScreen({ onBack }: GameScreenProps) {
   useBotDriver();
   useHeroTurn();
   useAutoNextHand();
+  useTableAudio();
 
   useEffect(() => {
     startHand();
@@ -100,6 +103,7 @@ export function GameScreen({ onBack }: GameScreenProps) {
 
       <ActionTimer deadline={heroDeadline} onExpire={heroTimeout} />
       <ActionBar />
+      <TableEffects />
     </div>
   );
 }

@@ -69,6 +69,10 @@ export type HandEvent =
       readonly seat: number;
       readonly cards: readonly Card[];
       readonly label: string;
+      /** Hand category, from the evaluator. Straight and above celebrate. */
+      readonly category: number;
+      /** The best five cards this seat can make. Used for highlighting. */
+      readonly best: readonly Card[];
     }
   | { readonly kind: 'muck'; readonly seat: number }
   | {

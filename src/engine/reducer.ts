@@ -383,7 +383,14 @@ function showdown(state: GameState): void {
     // A seat shows if it wins anything, or if its hand ties or beats the best shown so far.
     const shows = winners.has(seat) || best === null || compareScores(rank.score, best.score) >= 0;
     if (shows) {
-      hand.events.push({ kind: 'showdown', seat, cards: [...s.hole], label: rank.label });
+      hand.events.push({
+        kind: 'showdown',
+        seat,
+        cards: [...s.hole],
+        label: rank.label,
+        category: rank.category,
+        best: [...rank.cards],
+      });
       if (best === null || compareScores(rank.score, best.score) > 0) best = rank;
     } else {
       hand.events.push({ kind: 'muck', seat });

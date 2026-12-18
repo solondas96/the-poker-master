@@ -1,20 +1,30 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Button, Modal, Toast, Toggle, Tooltip } from './components/ui';
-import type { ToastTone } from './components/ui';
+import { Button, Modal } from './components/ui';
+import { TablePreview } from './screens/TablePreview';
 
-/**
- * Phase 1 shell: a placeholder main menu that exercises the design system.
- * Real screens (table, lobby, stats) arrive in later phases.
- */
+type Screen = 'menu' | 'table';
+
+/** Top-level screen switch. Real screens (lobby, stats, settings) arrive in later phases. */
 export default function App() {
+  // #table opens the table preview directly, which is handy for development and screenshots.
+  const [screen, setScreen] = useState<Screen>(() =>
+    window.location.hash === '#table' ? 'table' : 'menu',
+  );
   const [showRules, setShowRules] = useState(false);
-  const [soundOn, setSoundOn] = useState(true);
-  const [toast, setToast] = useState<{ message: string; tone: ToastTone } | null>(null);
-
   const closeRules = useCallback(() => {
     setShowRules(false);
   }, []);
+
+  if (screen === 'table') {
+    return (
+      <TablePreview
+        onBack={() => {
+          setScreen('menu');
+        }}
+      />
+    );
+  }
 
   return (
     <main className="flex h-full flex-col items-center justify-center gap-8 p-6">
@@ -32,7 +42,7 @@ export default function App() {
         <Button
           size="lg"
           onClick={() => {
-            setToast({ message: 'Table coming in phase 4', tone: 'gold' });
+            setScreen('table');
           }}
         >
           Play
@@ -45,12 +55,6 @@ export default function App() {
         >
           Hand rankings
         </Button>
-        <Tooltip label="Toggles table sound effects">
-          <div className="glass flex items-center justify-between px-4 py-3">
-            <span className="text-sm text-ink-secondary">Sound</span>
-            <Toggle label="Sound effects" checked={soundOn} onChange={setSoundOn} />
-          </div>
-        </Tooltip>
       </div>
 
       <Modal open={showRules} onClose={closeRules} title="Hand rankings">
@@ -72,8 +76,6 @@ export default function App() {
           </Button>
         </div>
       </Modal>
-
-      <Toast message={toast?.message ?? null} tone={toast?.tone ?? 'neutral'} />
     </main>
   );
 }

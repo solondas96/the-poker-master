@@ -214,7 +214,7 @@ function ActiveControls({ legal, potSize, currentBet }: ActiveProps) {
         </Button>
       </div>
       {legal.canAllIn && (
-        <p className="text-center text-[11px] text-ink-muted">
+        <p className="text-center text-caption text-ink-muted">
           Keys: F fold · C check/call · R raise · A all-in · Enter confirms
         </p>
       )}

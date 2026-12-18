@@ -83,7 +83,11 @@ function CardFace({ card }: { readonly card: Card }) {
   return (
     <svg viewBox="0 0 100 140" className="h-full w-full drop-shadow-card" aria-hidden>
       <rect x="1" y="1" width="98" height="138" rx="9" fill="#FAF8F3" stroke="#D9D2C2" />
-      <g fill={colour} fontFamily="Inter, system-ui, sans-serif" fontWeight="700">
+      <g
+        fill={colour}
+        fontFamily="-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
+        fontWeight="700"
+      >
         <text x="9" y="24" fontSize="19">
           {label}
         </text>

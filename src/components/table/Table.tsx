@@ -156,7 +156,7 @@ function TableView({ state, heroSeat, revealAll = false, visibleBoard }: TablePr
                 style={{ left: `${String(bet.left)}%`, top: `${String(bet.top)}%` }}
               >
                 <ChipStack amount={streetBet} maxDiscs={4} />
-                <span className="chip-amount mt-1 rounded bg-night-900/70 px-1.5 text-[11px] text-gold-light">
+                <span className="chip-amount mt-1 rounded bg-night-900/70 px-1.5 text-caption text-gold-light">
                   {formatChips(streetBet)}
                 </span>
               </div>

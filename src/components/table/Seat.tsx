@@ -116,7 +116,7 @@ export function Seat({
 
       {cardsBelow && cards}
       {statusText && (
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-secondary">
+        <div className="text-caption font-semibold uppercase tracking-wider text-ink-secondary">
           {statusText}
         </div>
       )}

@@ -1,33 +1,14 @@
 import { useState } from 'react';
-import { Button, Choice, Modal, Toggle } from '../components/ui';
+import { Button, Choice, GroupedSection, Modal, Row, Toggle } from '../components/ui';
 import { CARD_BACKS, FELTS, type CardBackName, type FeltName } from '../design/themes';
 import { useProfile } from '../store/profile';
 import { type GameSpeed, useSettings } from '../store/settings';
 import { useTutorial } from '../store/tutorial';
 
-export interface SettingsScreenProps {
-  readonly onBack: () => void;
-}
-
 const SPEED_LABEL: Record<GameSpeed, string> = { normal: 'Normal', fast: 'Fast', turbo: 'Turbo' };
 
-function Section({
-  title,
-  children,
-}: {
-  readonly title: string;
-  readonly children: React.ReactNode;
-}) {
-  return (
-    <section aria-label={title} className="glass space-y-4 p-4 sm:p-5">
-      <h2 className="text-lg text-gold-light">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-/** Every player-facing option: sound, game speed, display and progress. Changes apply straight away. */
-export function SettingsScreen({ onBack }: SettingsScreenProps) {
+/** Every player-facing option, grouped the way platform settings lists are. Changes apply straight away. */
+export function SettingsScreen() {
   const s = useSettings();
   const [confirmReset, setConfirmReset] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -40,109 +21,123 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
   };
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-5 p-4 sm:p-6">
-      <header className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" onClick={onBack}>
-          ← Lobby
-        </Button>
-        <h1 className="text-2xl text-gold-light">Settings</h1>
-        <span className="w-16" aria-hidden />
-      </header>
+    <main className="mx-auto flex min-h-full w-full max-w-xl flex-col gap-6 px-4 pb-28 pt-8 sm:pt-12">
+      <h1 className="px-1 text-large-title text-ink-primary">Settings</h1>
 
-      <Section title="Sound">
-        <Toggle label="Sound effects" checked={s.sfxOn} onChange={s.setSfxOn} />
-        <div className="flex items-center gap-3">
-          <label htmlFor="sfx-volume" className="w-32 text-sm text-ink-secondary">
-            Effects volume
-          </label>
-          <input
-            id="sfx-volume"
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            value={Math.round(s.sfxVolume * 100)}
-            disabled={!s.sfxOn}
-            onChange={(e) => {
-              s.setSfxVolume(Number(e.target.value) / 100);
-            }}
-            className="flex-1 accent-gold-base disabled:opacity-40"
+      <GroupedSection title="Sound">
+        <Row label="Sound effects">
+          <Toggle label="Sound effects" checked={s.sfxOn} onChange={s.setSfxOn} />
+        </Row>
+        <Row label="Effects volume">
+          <div className="flex items-center gap-3">
+            <input
+              id="sfx-volume"
+              aria-label="Effects volume"
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(s.sfxVolume * 100)}
+              disabled={!s.sfxOn}
+              onChange={(e) => {
+                s.setSfxVolume(Number(e.target.value) / 100);
+              }}
+              className="w-40 accent-gold-base disabled:opacity-40"
+            />
+            <span className="w-10 text-right text-subhead text-ink-secondary">
+              {Math.round(s.sfxVolume * 100)}%
+            </span>
+          </div>
+        </Row>
+        <Row label="Lounge music">
+          <Toggle label="Lounge music" checked={s.musicOn} onChange={s.setMusicOn} />
+        </Row>
+      </GroupedSection>
+
+      <GroupedSection title="Game">
+        <Row label="Speed" description="How quickly bots act">
+          <Choice<GameSpeed>
+            label="Game speed"
+            options={['normal', 'fast', 'turbo']}
+            value={s.speed}
+            format={(v) => SPEED_LABEL[v]}
+            onChange={s.setSpeed}
           />
-          <span className="w-10 text-right text-sm text-ink-secondary">
-            {Math.round(s.sfxVolume * 100)}%
-          </span>
-        </div>
-        <Toggle label="Lounge music" checked={s.musicOn} onChange={s.setMusicOn} />
-      </Section>
+        </Row>
+        <Row label="Vibration" description="On your actions and wins">
+          <Toggle
+            label="Vibration on your actions and wins"
+            checked={s.haptics}
+            onChange={s.setHaptics}
+          />
+        </Row>
+        <Row label="Table reactions" description="Emoji after big bot pots">
+          <Toggle
+            label="Table reactions after big bot pots"
+            checked={s.reactions}
+            onChange={s.setReactions}
+          />
+        </Row>
+      </GroupedSection>
 
-      <Section title="Game">
-        <Choice<GameSpeed>
-          label="Game speed"
-          options={['normal', 'fast', 'turbo']}
-          value={s.speed}
-          format={(v) => SPEED_LABEL[v]}
-          onChange={s.setSpeed}
-        />
-        <Toggle
-          label="Vibration on your actions and wins"
-          checked={s.haptics}
-          onChange={s.setHaptics}
-        />
-        <Toggle
-          label="Table reactions after big bot pots"
-          checked={s.reactions}
-          onChange={s.setReactions}
-        />
-      </Section>
-
-      <Section title="Display and accessibility">
-        <Toggle label="Reduce motion" checked={s.reducedMotion} onChange={s.setReducedMotion} />
-        <Toggle
-          label="Four-colour deck (each suit has its own colour)"
-          checked={s.fourColour}
-          onChange={s.setFourColour}
-        />
-        <Choice<CardBackName>
-          label="Card back"
-          options={Object.keys(CARD_BACKS) as CardBackName[]}
-          value={s.cardBack}
-          format={(v) => CARD_BACKS[v].label}
-          onChange={s.setCardBack}
-        />
-        <Choice<FeltName>
-          label="Table felt"
-          options={Object.keys(FELTS) as FeltName[]}
-          value={s.felt}
-          format={(v) => FELTS[v].label}
-          onChange={s.setFelt}
-        />
-        <div className="flex justify-end">
-          <Button variant="ghost" size="sm" onClick={s.resetSettings}>
-            Restore default settings
+      <GroupedSection title="Display and accessibility">
+        <Row label="Reduce motion">
+          <Toggle label="Reduce motion" checked={s.reducedMotion} onChange={s.setReducedMotion} />
+        </Row>
+        <Row label="Four-colour deck" description="Each suit has its own colour">
+          <Toggle
+            label="Four-colour deck (each suit has its own colour)"
+            checked={s.fourColour}
+            onChange={s.setFourColour}
+          />
+        </Row>
+        <Row label="Card back" stacked>
+          <Choice<CardBackName>
+            label="Card back"
+            options={Object.keys(CARD_BACKS) as CardBackName[]}
+            value={s.cardBack}
+            format={(v) => CARD_BACKS[v].label}
+            onChange={s.setCardBack}
+          />
+        </Row>
+        <Row label="Table felt" stacked>
+          <Choice<FeltName>
+            label="Table felt"
+            options={Object.keys(FELTS) as FeltName[]}
+            value={s.felt}
+            format={(v) => FELTS[v].label}
+            onChange={s.setFelt}
+          />
+        </Row>
+        <Row label="Defaults">
+          <Button variant="secondary" size="sm" onClick={s.resetSettings}>
+            Restore defaults
           </Button>
-        </div>
-      </Section>
+        </Row>
+      </GroupedSection>
 
-      <Section title="Progress">
-        <p className="text-sm text-ink-secondary">
-          Stats, hand history, achievements and tutorial progress are saved on this device.
-        </p>
-        <div className="flex flex-wrap items-center gap-3">
+      <GroupedSection
+        title="Progress"
+        footer="Stats, hand history, achievements and tutorial progress are saved on this device."
+      >
+        <Row label="Start again">
           <Button
             variant="danger"
+            size="sm"
             onClick={() => {
               setConfirmReset(true);
             }}
           >
             Reset progress
           </Button>
-          {status && (
-            <p role="status" className="text-sm text-ink-secondary">
-              {status}
-            </p>
-          )}
-        </div>
-      </Section>
+        </Row>
+      </GroupedSection>
+
+      {status && (
+        <p role="status" className="px-1 text-subhead text-ink-secondary">
+          {status}
+        </p>
+      )}
 
       <Modal
         open={confirmReset}
@@ -169,6 +164,6 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
           </Button>
         </div>
       </Modal>
-    </div>
+    </main>
   );
 }

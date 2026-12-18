@@ -11,3 +11,7 @@ export type { ToggleProps } from './Toggle';
 export { cn } from './cn';
 export { Choice } from './Choice';
 export type { ChoiceProps } from './Choice';
+export { Icon } from './Icon';
+export type { IconName, IconProps } from './Icon';
+export { GroupedSection, Row } from './Grouped';
+export type { RowProps } from './Grouped';

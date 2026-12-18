@@ -21,18 +21,15 @@ export function Toggle({ checked, onChange, label, disabled = false }: TogglePro
         onChange(!checked);
       }}
       className={cn(
-        'relative inline-flex h-7 w-12 shrink-0 items-center rounded-pill border transition-colors',
+        'relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-pill transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-40',
-        checked ? 'border-gold-base bg-gold-base/30' : 'border-white/15 bg-white/10',
+        checked ? 'bg-gold-base' : 'bg-night-600',
       )}
     >
       <motion.span
         aria-hidden
-        className={cn(
-          'absolute h-5 w-5 rounded-pill shadow',
-          checked ? 'bg-gold-light' : 'bg-ink-secondary',
-        )}
-        animate={{ x: checked ? 24 : 4 }}
+        className={cn('absolute h-[27px] w-[27px] rounded-pill bg-white shadow-card')}
+        animate={{ x: checked ? 22 : 2 }}
         transition={{ type: 'spring', stiffness: 500, damping: 32 }}
       />
     </button>

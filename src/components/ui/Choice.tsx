@@ -1,3 +1,5 @@
+import { cn } from './cn';
+
 export interface ChoiceProps<T extends string | number> {
   readonly label: string;
   readonly options: readonly T[];
@@ -6,7 +8,7 @@ export interface ChoiceProps<T extends string | number> {
   readonly onChange: (v: T) => void;
 }
 
-/** A row of mutually exclusive choices. Each button announces whether it is pressed. */
+/** A segmented control: one choice at a time, shown as a tray with a raised selection. */
 export function Choice<T extends string | number>({
   label,
   options,
@@ -15,7 +17,11 @@ export function Choice<T extends string | number>({
   onChange,
 }: ChoiceProps<T>) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex max-w-full rounded-md bg-night-700 p-0.5"
+    >
       {options.map((o) => (
         <button
           key={String(o)}
@@ -24,11 +30,12 @@ export function Choice<T extends string | number>({
           onClick={() => {
             onChange(o);
           }}
-          className={
+          className={cn(
+            'min-h-8 flex-1 whitespace-nowrap rounded-[9px] px-3 py-1.5 text-subhead font-medium transition-colors',
             o === value
-              ? 'rounded-pill border border-gold-base bg-gold-base/20 px-4 py-2 text-sm font-semibold text-gold-light'
-              : 'rounded-pill border border-night-600 px-4 py-2 text-sm text-ink-secondary hover:text-ink-primary'
-          }
+              ? 'bg-night-600 text-ink-primary shadow-card'
+              : 'text-ink-secondary hover:text-ink-primary',
+          )}
         >
           {format(o)}
         </button>

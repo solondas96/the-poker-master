@@ -12,17 +12,16 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    'bg-gradient-to-b from-gold-light to-gold-base text-night-900 shadow-glowGold hover:brightness-110',
-  secondary: 'glass text-ink-primary hover:bg-white/[0.14]',
+  primary: 'bg-gold-base text-night-900 hover:brightness-110 active:brightness-95',
+  secondary: 'bg-night-700 text-ink-primary hover:bg-night-600',
   danger: 'bg-status-danger text-white hover:brightness-110',
-  ghost: 'bg-transparent text-ink-secondary hover:text-ink-primary hover:bg-white/5',
+  ghost: 'bg-transparent text-gold-base hover:bg-white/5',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3 text-sm',
-  md: 'h-11 px-5 text-base',
-  lg: 'h-14 px-8 text-lg',
+  sm: 'h-8 px-3 text-subhead',
+  md: 'h-11 px-5 text-callout',
+  lg: 'h-12 px-6 text-headline',
 };
 
 /**

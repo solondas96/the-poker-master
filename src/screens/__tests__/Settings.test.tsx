@@ -18,7 +18,7 @@ describe('SettingsScreen', () => {
 
   it('resets stats, history, achievements and tutorial progress after confirmation', () => {
     useProfile.setState(applyHand(EMPTY_PROFILE, sampleRecord()));
-    render(<SettingsScreen onBack={() => undefined} />);
+    render(<SettingsScreen />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset progress' }));
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
@@ -31,7 +31,7 @@ describe('SettingsScreen', () => {
 
   it('can cancel a reset without losing anything', () => {
     useProfile.setState(applyHand(EMPTY_PROFILE, sampleRecord()));
-    render(<SettingsScreen onBack={() => undefined} />);
+    render(<SettingsScreen />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset progress' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

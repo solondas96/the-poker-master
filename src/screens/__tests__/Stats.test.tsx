@@ -15,14 +15,14 @@ describe('StatsScreen', () => {
   });
 
   it('shows the empty state before any hands are played', () => {
-    render(<StatsScreen onBack={() => undefined} />);
+    render(<StatsScreen />);
     expect(screen.getByText(/No hands yet/)).toBeInTheDocument();
   });
 
   it('lists recorded hands and opens a replay of one of them', () => {
     const record = sampleRecord();
     useProfile.setState(applyHand(EMPTY_PROFILE, record));
-    render(<StatsScreen onBack={() => undefined} />);
+    render(<StatsScreen />);
 
     expect(screen.getByText('Hands')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Replay' }));

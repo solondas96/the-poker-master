@@ -1,4 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Coach } from '../components/tutorial/Coach';
+import { HandRankings } from '../components/rankings/HandRankings';
+import type { Lesson } from '../tutorial/lessons';
 import { ActionBar } from '../components/controls/ActionBar';
 import { TableEffects } from '../components/effects/TableEffects';
 import { ActionTimer } from '../components/hud/ActionTimer';
@@ -23,10 +26,19 @@ const SPEEDS: readonly { readonly key: GameSpeed; readonly label: string }[] = [
 
 export interface GameScreenProps {
   readonly onBack: () => void;
+  /** Set when this screen is a tutorial lesson rather than a normal game. */
+  readonly lesson?: Lesson;
+  readonly isLastLesson?: boolean;
+  readonly onNextLesson?: () => void;
 }
 
 /** A live game against the bots: the table, the hero's controls, the timer and the log. */
-export function GameScreen({ onBack }: GameScreenProps) {
+export function GameScreen({
+  onBack,
+  lesson,
+  isLastLesson = false,
+  onNextLesson,
+}: GameScreenProps) {
   const game = useGameStore((s) => s.game);
   const heroDeadline = useGameStore((s) => s.heroDeadline);
   const log = useGameStore((s) => s.log);
@@ -41,12 +53,14 @@ export function GameScreen({ onBack }: GameScreenProps) {
 
   useBotDriver();
   useHeroTurn();
-  useAutoNextHand();
+  useAutoNextHand(lesson === undefined);
   useTableAudio();
 
+  const [rankingsOpen, setRankingsOpen] = useState(false);
+
   useEffect(() => {
-    startHand();
-  }, [startHand]);
+    startHand(lesson?.seed);
+  }, [startHand, lesson]);
 
   const hand = game.hand;
   const speaker = speakerOf(game.players, HERO_SEAT);
@@ -57,12 +71,21 @@ export function GameScreen({ onBack }: GameScreenProps) {
     <div className="flex min-h-full flex-col gap-4 p-3 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" size="sm" onClick={onBack}>
-          ← Lobby
+          {lesson ? 'Exit tutorial' : '← Lobby'}
         </Button>
         <div className="text-center">
           <h1 className="text-2xl text-gold-light">Royal Flush</h1>
           <p className="text-xs text-ink-secondary">{describeTable(config)}</p>
         </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setRankingsOpen(true);
+          }}
+        >
+          Rankings
+        </Button>
         <div role="group" aria-label="Game speed" className="flex gap-1">
           {SPEEDS.map((s) => (
             <button
@@ -85,6 +108,8 @@ export function GameScreen({ onBack }: GameScreenProps) {
       </header>
 
       <Table state={game} heroSeat={HERO_SEAT} />
+
+      {lesson && <Coach title={lesson.title} intro={lesson.intro} advice={lesson.advice(game)} />}
 
       <div
         aria-live="polite"
@@ -110,9 +135,21 @@ export function GameScreen({ onBack }: GameScreenProps) {
         />
       )}
 
+      {lesson && hand?.status === 'complete' && onNextLesson && (
+        <div className="flex justify-center">
+          <Button onClick={onNextLesson}>{isLastLesson ? 'Finish tutorial' : 'Next lesson'}</Button>
+        </div>
+      )}
+
       <ActionTimer deadline={heroDeadline} onExpire={heroTimeout} />
       <ActionBar />
       <TableEffects />
+      <HandRankings
+        open={rankingsOpen}
+        onClose={() => {
+          setRankingsOpen(false);
+        }}
+      />
 
       {match.over && match.place !== null && (
         <MatchEnd

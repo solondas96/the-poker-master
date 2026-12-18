@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { isRecord, safeStorage } from '../persistence/storage';
+import type { CardBackName, FeltName } from '../design/themes';
 
 export type GameSpeed = 'normal' | 'fast' | 'turbo';
 
@@ -19,6 +20,9 @@ export interface SettingsStore {
   haptics: boolean;
   reactions: boolean;
   reducedMotion: boolean;
+  fourColour: boolean;
+  cardBack: CardBackName;
+  felt: FeltName;
   setSpeed: (speed: GameSpeed) => void;
   setSfxOn: (on: boolean) => void;
   setSfxVolume: (volume: number) => void;
@@ -26,13 +30,39 @@ export interface SettingsStore {
   setHaptics: (on: boolean) => void;
   setReactions: (on: boolean) => void;
   setReducedMotion: (on: boolean) => void;
+  setFourColour: (on: boolean) => void;
+  setCardBack: (back: CardBackName) => void;
+  setFelt: (felt: FeltName) => void;
+  resetSettings: () => void;
 }
 
 /** The part of the settings that is saved: the values, not the actions. */
 type PersistedSettings = Pick<
   SettingsStore,
-  'speed' | 'sfxOn' | 'sfxVolume' | 'musicOn' | 'haptics' | 'reactions' | 'reducedMotion'
+  | 'speed'
+  | 'sfxOn'
+  | 'sfxVolume'
+  | 'musicOn'
+  | 'haptics'
+  | 'reactions'
+  | 'reducedMotion'
+  | 'fourColour'
+  | 'cardBack'
+  | 'felt'
 >;
+
+const DEFAULTS: PersistedSettings = {
+  speed: 'normal',
+  sfxOn: true,
+  sfxVolume: 0.8,
+  musicOn: false,
+  haptics: true,
+  reactions: true,
+  reducedMotion: false,
+  fourColour: false,
+  cardBack: 'midnight',
+  felt: 'green',
+};
 
 export const SETTINGS_KEY = 'royal-flush:settings';
 
@@ -46,6 +76,9 @@ export const useSettings = create<SettingsStore>()(
       haptics: true,
       reactions: true,
       reducedMotion: false,
+      fourColour: false,
+      cardBack: 'midnight',
+      felt: 'green',
       setSpeed: (speed) => {
         set({ speed });
       },
@@ -67,6 +100,18 @@ export const useSettings = create<SettingsStore>()(
       setReducedMotion: (reducedMotion) => {
         set({ reducedMotion });
       },
+      setFourColour: (fourColour) => {
+        set({ fourColour });
+      },
+      setCardBack: (cardBack) => {
+        set({ cardBack });
+      },
+      setFelt: (felt) => {
+        set({ felt });
+      },
+      resetSettings: () => {
+        set({ ...DEFAULTS });
+      },
     }),
     {
       name: SETTINGS_KEY,
@@ -80,6 +125,9 @@ export const useSettings = create<SettingsStore>()(
         haptics: s.haptics,
         reactions: s.reactions,
         reducedMotion: s.reducedMotion,
+        fourColour: s.fourColour,
+        cardBack: s.cardBack,
+        felt: s.felt,
       }),
     },
   ),

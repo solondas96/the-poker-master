@@ -13,7 +13,9 @@ describe('cuesForEvents', () => {
   });
 
   it('adds the all-in heartbeat when someone is all-in', () => {
-    const events: HandEvent[] = [{ kind: 'action', seat: 1, verb: 'raise', to: 500, added: 500, allIn: true }];
+    const events: HandEvent[] = [
+      { kind: 'action', seat: 1, verb: 'raise', to: 500, added: 500, allIn: true },
+    ];
     expect(cuesForEvents(events)).toContain('allIn');
   });
 
@@ -27,6 +29,8 @@ describe('cuesForEvents', () => {
   });
 
   it('plays the win chime for an award', () => {
-    expect(cuesForEvents([{ kind: 'award', seat: 0, amount: 40, potIndex: 0, reason: 'pot' }])).toEqual(['win']);
+    expect(
+      cuesForEvents([{ kind: 'award', seat: 0, amount: 40, potIndex: 0, reason: 'pot' }]),
+    ).toEqual(['win']);
   });
 });

@@ -1,7 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { safeStorage } from '../persistence/storage';
-import { applyHand, applySng, EMPTY_PROFILE, isProfileData, type ProfileData } from '../stats/profile';
+import {
+  applyHand,
+  applySng,
+  EMPTY_PROFILE,
+  isProfileData,
+  type ProfileData,
+} from '../stats/profile';
 import type { HandRecord } from '../stats/history';
 
 export const PROFILE_KEY = 'royal-flush:profile';

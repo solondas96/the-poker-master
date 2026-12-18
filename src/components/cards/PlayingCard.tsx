@@ -3,7 +3,9 @@ import { motion } from 'framer-motion';
 import type { Card } from '../../engine/cards';
 import { motion as motionTokens } from '../../design/tokens';
 import { cn } from '../ui/cn';
-import { describeCard, isRedSuit, RANK_LABEL, SUIT_SYMBOL } from './describe';
+import { describeCard, RANK_LABEL, SUIT_SYMBOL } from './describe';
+import { CARD_BACKS, suitColour } from '../../design/themes';
+import { useSettings } from '../../store/settings';
 
 export type CardSize = 'sm' | 'md' | 'lg';
 
@@ -74,7 +76,8 @@ export function PlayingCard({
 }
 
 function CardFace({ card }: { readonly card: Card }) {
-  const colour = isRedSuit(card.suit) ? '#C62828' : '#1A1A1A';
+  const fourColour = useSettings((s) => s.fourColour);
+  const colour = suitColour(card.suit, fourColour);
   const label = RANK_LABEL[card.rank];
   const symbol = SUIT_SYMBOL[card.suit];
   return (
@@ -105,6 +108,7 @@ function CardFace({ card }: { readonly card: Card }) {
 
 function CardBack() {
   const patternId = useId().replace(/:/g, '');
+  const back = CARD_BACKS[useSettings((s) => s.cardBack)];
   return (
     <svg viewBox="0 0 100 140" className="h-full w-full drop-shadow-card" aria-hidden>
       <defs>
@@ -115,13 +119,13 @@ function CardBack() {
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(45)"
         >
-          <rect width="10" height="10" fill="#101A33" />
+          <rect width="10" height="10" fill={back.fill} />
           <line
             x1="0"
             y1="0"
             x2="0"
             y2="10"
-            stroke="#D4AF37"
+            stroke={back.line}
             strokeOpacity="0.35"
             strokeWidth="2"
           />
@@ -133,8 +137,8 @@ function CardBack() {
         width="98"
         height="138"
         rx="9"
-        fill="#101A33"
-        stroke="#D4AF37"
+        fill={back.fill}
+        stroke={back.line}
         strokeWidth="1.5"
       />
       <rect
@@ -144,11 +148,11 @@ function CardBack() {
         height="126"
         rx="6"
         fill={`url(#${patternId})`}
-        stroke="#D4AF37"
+        stroke={back.line}
         strokeOpacity="0.7"
       />
-      <circle cx="50" cy="70" r="16" fill="none" stroke="#F5D67B" strokeWidth="2" />
-      <path d="M50 54 L66 70 L50 86 L34 70 Z" fill="none" stroke="#F5D67B" strokeWidth="1.5" />
+      <circle cx="50" cy="70" r="16" fill="none" stroke={back.line} strokeWidth="2" />
+      <path d="M50 54 L66 70 L50 86 L34 70 Z" fill="none" stroke={back.line} strokeWidth="1.5" />
     </svg>
   );
 }

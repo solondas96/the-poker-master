@@ -76,7 +76,8 @@ export interface GameStore {
   heroAct: (action: Action) => boolean;
   heroTimeout: () => void;
   setPreAction: (p: PreAction | null) => void;
-  startHand: () => void;
+  /** Deals the next hand. Pass a seed to deal a known hand, as the tutorial does. */
+  startHand: (seed?: string) => void;
   rebuy: () => void;
 }
 
@@ -98,7 +99,9 @@ function restockBots(game: GameState, buyIn: number): GameState {
   if (!game.players.some((p, i) => i !== HERO_SEAT && p.stack === 0)) return game;
   return {
     ...game,
-    players: game.players.map((p, i) => (i !== HERO_SEAT && p.stack === 0 ? { ...p, stack: buyIn } : p)),
+    players: game.players.map((p, i) =>
+      i !== HERO_SEAT && p.stack === 0 ? { ...p, stack: buyIn } : p,
+    ),
   };
 }
 
@@ -166,7 +169,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     set({ preAction: p });
   },
 
-  startHand: () => {
+  startHand: (seed) => {
     const { game, config, match } = get();
     if (match.over || game.hand?.status === 'betting') return;
 
@@ -176,7 +179,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
         : restockBots(game, config.buyIn);
     if (seatedPlayers(prepared) < 2) return;
     set({ game: prepared });
-    get().dispatch({ type: 'START_HAND', seed: createSecureSeed() });
+    get().dispatch({ type: 'START_HAND', seed: seed ?? createSecureSeed() });
   },
 
   rebuy: () => {
@@ -184,7 +187,9 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     if (config.mode !== 'cash' || game.hand?.status === 'betting') return;
     const hero = game.players[HERO_SEAT];
     if (!hero || hero.stack > 0) return;
-    const players = game.players.map((p, i) => (i === HERO_SEAT ? { ...p, stack: config.buyIn } : p));
+    const players = game.players.map((p, i) =>
+      i === HERO_SEAT ? { ...p, stack: config.buyIn } : p,
+    );
     set({ game: { ...game, players } });
   },
 }));

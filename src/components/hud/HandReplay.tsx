@@ -47,7 +47,10 @@ export function HandReplay({ record, onClose }: HandReplayProps) {
             <p className="text-ink-muted">Press Next to start the hand.</p>
           ) : (
             lines.slice(-6).map((line, i, arr) => (
-              <p key={`${String(i)}-${line}`} className={i === arr.length - 1 ? 'text-ink-primary' : 'opacity-60'}>
+              <p
+                key={`${String(i)}-${line}`}
+                className={i === arr.length - 1 ? 'text-ink-primary' : 'opacity-60'}
+              >
                 {line}
               </p>
             ))

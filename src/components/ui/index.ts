@@ -9,3 +9,5 @@ export type { TooltipProps } from './Tooltip';
 export { Toggle } from './Toggle';
 export type { ToggleProps } from './Toggle';
 export { cn } from './cn';
+export { Choice } from './Choice';
+export type { ChoiceProps } from './Choice';

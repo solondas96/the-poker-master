@@ -72,7 +72,6 @@ describe('hand summary', () => {
     expect(summary.vpip).toBe(heroCalled === true);
     expect(summary.net).toBe((done.players[0]?.stack ?? 0) - 1000);
   });
-
 });
 
 function fail(): never {
@@ -80,7 +79,11 @@ function fail(): never {
 }
 
 describe('aggregates', () => {
-  const summary = summarizeHand(playCallingStation(table([1000, 1000, 1000]), 'agg').hand ?? fail(), 1000, 1000);
+  const summary = summarizeHand(
+    playCallingStation(table([1000, 1000, 1000]), 'agg').hand ?? fail(),
+    1000,
+    1000,
+  );
 
   it('adds hands and tracks wins and the biggest pot', () => {
     const s = addHand(EMPTY_STATS, { ...summary, won: true, potWon: 300 });

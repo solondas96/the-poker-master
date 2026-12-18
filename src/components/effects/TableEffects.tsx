@@ -58,7 +58,10 @@ export function TableEffects() {
   }, [reaction]);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-24 z-40 flex flex-col items-center gap-2">
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-x-0 top-24 z-40 flex flex-col items-center gap-2"
+    >
       <AnimatePresence>
         {banner && (
           <motion.div

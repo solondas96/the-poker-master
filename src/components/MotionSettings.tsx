@@ -8,7 +8,5 @@ import { useSettings } from '../store/settings';
  */
 export function MotionSettings({ children }: { readonly children: ReactNode }) {
   const reducedMotion = useSettings((s) => s.reducedMotion);
-  return (
-    <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>{children}</MotionConfig>
-  );
+  return <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>{children}</MotionConfig>;
 }

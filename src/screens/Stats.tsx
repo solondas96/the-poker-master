@@ -22,7 +22,15 @@ function pctText(v: number | null): string {
   return v === null ? '—' : `${String(v)}%`;
 }
 
-function Tile({ label, value, sub }: { readonly label: string; readonly value: string; readonly sub?: string }) {
+function Tile({
+  label,
+  value,
+  sub,
+}: {
+  readonly label: string;
+  readonly value: string;
+  readonly sub?: string;
+}) {
   return (
     <div className="glass space-y-1 p-4">
       <p className="text-xs uppercase tracking-widest text-ink-secondary">{label}</p>
@@ -32,7 +40,13 @@ function Tile({ label, value, sub }: { readonly label: string; readonly value: s
   );
 }
 
-function HistoryRow({ record, onReplay }: { readonly record: HandRecord; readonly onReplay: () => void }) {
+function HistoryRow({
+  record,
+  onReplay,
+}: {
+  readonly record: HandRecord;
+  readonly onReplay: () => void;
+}) {
   const net = record.summary.net;
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-night-800/60 px-3 py-2">
@@ -44,11 +58,16 @@ function HistoryRow({ record, onReplay }: { readonly record: HandRecord; readonl
           ))}
         </div>
         <span className="text-xs text-ink-muted">
-          {record.mode === 'cash' ? 'Cash' : 'Sit & Go'} · {record.summary.label ?? (record.summary.won ? 'won uncontested' : 'folded')}
+          {record.mode === 'cash' ? 'Cash' : 'Sit & Go'} ·{' '}
+          {record.summary.label ?? (record.summary.won ? 'won uncontested' : 'folded')}
         </span>
       </div>
       <div className="flex items-center gap-3">
-        <span className={net >= 0 ? 'font-semibold text-status-success' : 'font-semibold text-status-danger'}>
+        <span
+          className={
+            net >= 0 ? 'font-semibold text-status-success' : 'font-semibold text-status-danger'
+          }
+        >
           {signed(net)}
         </span>
         <Button variant="secondary" size="sm" onClick={onReplay}>
@@ -85,12 +104,24 @@ export function StatsScreen({ onBack }: StatsScreenProps) {
         <>
           <section aria-label="Summary" className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile label="Hands" value={stats.hands.toLocaleString('en-US')} />
-            <Tile label="Win rate" value={pctText(percent(stats.handsWon, stats.hands))} sub={`${stats.handsWon.toString()} won`} />
+            <Tile
+              label="Win rate"
+              value={pctText(percent(stats.handsWon, stats.hands))}
+              sub={`${stats.handsWon.toString()} won`}
+            />
             <Tile label="Net chips" value={signed(stats.net)} />
             <Tile label="Biggest pot won" value={stats.biggestWin.toLocaleString('en-US')} />
-            <Tile label="Voluntary play" value={pctText(percent(stats.vpipHands, stats.hands))} sub="hands you put money in" />
+            <Tile
+              label="Voluntary play"
+              value={pctText(percent(stats.vpipHands, stats.hands))}
+              sub="hands you put money in"
+            />
             <Tile label="Raised preflop" value={pctText(percent(stats.pfrHands, stats.hands))} />
-            <Tile label="Showdown wins" value={pctText(percent(stats.showdownsWon, stats.showdowns))} sub={`${stats.showdownsWon.toString()} of ${stats.showdowns.toString()}`} />
+            <Tile
+              label="Showdown wins"
+              value={pctText(percent(stats.showdownsWon, stats.showdowns))}
+              sub={`${stats.showdownsWon.toString()} of ${stats.showdowns.toString()}`}
+            />
             <Tile label="Best hand" value={stats.bestLabel ?? '—'} />
             <Tile
               label="Sit & Go"
@@ -111,12 +142,16 @@ export function StatsScreen({ onBack }: StatsScreenProps) {
             return (
               <li
                 key={a.id}
-                className={at === undefined ? 'glass p-3 opacity-50' : 'glass border-gold-base/50 p-3'}
+                className={
+                  at === undefined ? 'glass p-3 opacity-50' : 'glass border-gold-base/50 p-3'
+                }
               >
                 <p className="font-semibold text-ink-primary">{a.title}</p>
                 <p className="text-xs text-ink-secondary">{a.description}</p>
                 <p className="text-xs text-gold-light">
-                  {at === undefined ? 'Locked' : `Unlocked ${new Date(at).toLocaleDateString('en-GB')}`}
+                  {at === undefined
+                    ? 'Locked'
+                    : `Unlocked ${new Date(at).toLocaleDateString('en-GB')}`}
                 </p>
               </li>
             );
@@ -129,7 +164,9 @@ export function StatsScreen({ onBack }: StatsScreenProps) {
           Recent hands
         </h2>
         {newest.length === 0 ? (
-          <p className="text-sm text-ink-secondary">Hands you play will be listed here, newest first.</p>
+          <p className="text-sm text-ink-secondary">
+            Hands you play will be listed here, newest first.
+          </p>
         ) : (
           <ul className="max-h-[60vh] space-y-2 overflow-y-auto pr-1">
             {newest.map((r) => (

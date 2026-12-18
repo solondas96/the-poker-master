@@ -7,6 +7,8 @@ import { Seat } from './Seat';
 import { formatChips } from './chips';
 import { relativeIndex, seatPositions, towardCentre } from './seatLayout';
 import type { CardSize } from '../cards/PlayingCard';
+import { feltBackground } from '../../design/themes';
+import { useSettings } from '../../store/settings';
 
 export interface TableProps {
   readonly state: GameState;
@@ -18,6 +20,7 @@ export interface TableProps {
 
 /** The oval table: felt, rail, seats, bets, pot, board and dealer button. */
 export function Table({ state, heroSeat, revealAll = false }: TableProps) {
+  const felt = useSettings((s) => s.felt);
   const count = state.players.length;
   const points = seatPositions(count);
   const hand = state.hand;
@@ -39,7 +42,8 @@ export function Table({ state, heroSeat, revealAll = false }: TableProps) {
       />
       <div
         aria-hidden
-        className="absolute inset-[3.5%] rounded-[50%] bg-felt-radial shadow-felt ring-1 ring-gold-base/40"
+        className="absolute inset-[3.5%] rounded-[50%] shadow-felt ring-1 ring-gold-base/40"
+        style={{ background: feltBackground(felt) }}
       />
 
       <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-3">

@@ -1,21 +1,30 @@
 import { useCallback, useState } from 'react';
-import { Button, Modal } from './components/ui';
+import { HandRankings } from './components/rankings/HandRankings';
 import { DEFAULT_CASH, type TableConfig } from './modes/config';
 import { GameScreen } from './screens/GameScreen';
 import { Lobby } from './screens/Lobby';
+import { SettingsScreen } from './screens/Settings';
 import { StatsScreen } from './screens/Stats';
+import { LESSONS, TUTORIAL_CONFIG } from './tutorial/lessons';
 import { useGameStore } from './store/game';
+import { useTutorial } from './store/tutorial';
 
-type Screen = 'lobby' | 'game' | 'stats';
+type Screen = 'lobby' | 'game' | 'stats' | 'settings' | 'tutorial';
 
-/** Top-level screen switch. Stats, settings and tutorial screens arrive in later phases. */
+/** Top-level screen switch. The hash shortcuts #table and #tutorial open a screen straight away, for development and screenshots. */
 export default function App() {
-  // #table opens a cash game straight away, which is handy for development and screenshots.
   const [screen, setScreen] = useState<Screen>(() => {
-    if (window.location.hash !== '#table') return 'lobby';
-    useGameStore.getState().setupTable(DEFAULT_CASH);
-    return 'game';
+    if (window.location.hash === '#table') {
+      useGameStore.getState().setupTable(DEFAULT_CASH);
+      return 'game';
+    }
+    if (window.location.hash === '#tutorial') {
+      useGameStore.getState().setupTable(TUTORIAL_CONFIG);
+      return 'tutorial';
+    }
+    return 'lobby';
   });
+  const [lessonIndex, setLessonIndex] = useState(0);
   const [showRules, setShowRules] = useState(false);
   const closeRules = useCallback(() => {
     setShowRules(false);
@@ -26,24 +35,39 @@ export default function App() {
     setScreen('game');
   }, []);
 
-  if (screen === 'stats') {
-    return (
-      <StatsScreen
-        onBack={() => {
-          setScreen('lobby');
-        }}
-      />
-    );
-  }
+  const startLesson = useCallback((index: number) => {
+    useGameStore.getState().setupTable(TUTORIAL_CONFIG);
+    setLessonIndex(index);
+    setScreen('tutorial');
+  }, []);
 
-  if (screen === 'game') {
-    return (
-      <GameScreen
-        onBack={() => {
-          setScreen('lobby');
-        }}
-      />
-    );
+  const lobby = () => {
+    setScreen('lobby');
+  };
+
+  if (screen === 'stats') return <StatsScreen onBack={lobby} />;
+  if (screen === 'settings') return <SettingsScreen onBack={lobby} />;
+
+  if (screen === 'game') return <GameScreen onBack={lobby} />;
+
+  if (screen === 'tutorial') {
+    const lesson = LESSONS[lessonIndex];
+    if (lesson) {
+      const isLast = lessonIndex === LESSONS.length - 1;
+      return (
+        <GameScreen
+          key={lesson.id}
+          onBack={lobby}
+          lesson={lesson}
+          isLastLesson={isLast}
+          onNextLesson={() => {
+            useTutorial.getState().markDone(lessonIndex);
+            if (isLast) setScreen('lobby');
+            else startLesson(lessonIndex + 1);
+          }}
+        />
+      );
+    }
   }
 
   return (
@@ -56,27 +80,14 @@ export default function App() {
         onStats={() => {
           setScreen('stats');
         }}
+        onSettings={() => {
+          setScreen('settings');
+        }}
+        onTutorial={() => {
+          startLesson(Math.min(useTutorial.getState().completed, LESSONS.length - 1));
+        }}
       />
-
-      <Modal open={showRules} onClose={closeRules} title="Hand rankings">
-        <ol className="space-y-1 text-ink-secondary">
-          <li>Royal Flush</li>
-          <li>Straight Flush</li>
-          <li>Four of a Kind</li>
-          <li>Full House</li>
-          <li>Flush</li>
-          <li>Straight</li>
-          <li>Three of a Kind</li>
-          <li>Two Pair</li>
-          <li>One Pair</li>
-          <li>High Card</li>
-        </ol>
-        <div className="mt-6 flex justify-end">
-          <Button variant="ghost" onClick={closeRules}>
-            Close
-          </Button>
-        </div>
-      </Modal>
+      <HandRankings open={showRules} onClose={closeRules} />
     </>
   );
 }

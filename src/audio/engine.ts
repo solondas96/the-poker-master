@@ -17,7 +17,11 @@ export class AudioEngine {
   private effect(cue: Cue): Howl {
     let howl = this.sfx.get(cue);
     if (!howl) {
-      howl = new Howl({ src: [`${this.base}${CUE_FILE[cue]}`], volume: this.sfxVolume, preload: true });
+      howl = new Howl({
+        src: [`${this.base}${CUE_FILE[cue]}`],
+        volume: this.sfxVolume,
+        preload: true,
+      });
       this.sfx.set(cue, howl);
     }
     return howl;

@@ -45,7 +45,9 @@ describe('recorder', () => {
   it('does not record the same hand twice', () => {
     useGameStore.getState().startHand();
     playHandToEnd();
-    useGameStore.getState().dispatch({ type: 'PLAYER_ACTION', seat: HERO_SEAT, action: { type: 'fold' } });
+    useGameStore
+      .getState()
+      .dispatch({ type: 'PLAYER_ACTION', seat: HERO_SEAT, action: { type: 'fold' } });
     expect(useProfile.getState().history).toHaveLength(1);
   });
 });

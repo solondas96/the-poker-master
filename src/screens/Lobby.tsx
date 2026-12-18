@@ -12,50 +12,19 @@ import {
   type TableConfig,
   type TableSize,
 } from '../modes/config';
-import { Button } from '../components/ui';
+import { Button, Choice } from '../components/ui';
 import type { Blinds } from '../engine/types';
 
 export interface LobbyProps {
   readonly onPlay: (config: TableConfig) => void;
   readonly onRules: () => void;
   readonly onStats: () => void;
-}
-
-interface ChoiceProps<T extends string | number> {
-  readonly label: string;
-  readonly options: readonly T[];
-  readonly value: T;
-  readonly format: (v: T) => string;
-  readonly onChange: (v: T) => void;
-}
-
-/** A row of mutually exclusive choices. Each button announces whether it is pressed. */
-function Choice<T extends string | number>({ label, options, value, format, onChange }: ChoiceProps<T>) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {options.map((o) => (
-        <button
-          key={String(o)}
-          type="button"
-          aria-pressed={o === value}
-          onClick={() => {
-            onChange(o);
-          }}
-          className={
-            o === value
-              ? 'rounded-pill border border-gold-base bg-gold-base/20 px-4 py-2 text-sm font-semibold text-gold-light'
-              : 'rounded-pill border border-night-600 px-4 py-2 text-sm text-ink-secondary hover:text-ink-primary'
-          }
-        >
-          {format(o)}
-        </button>
-      ))}
-    </div>
-  );
+  readonly onSettings: () => void;
+  readonly onTutorial: () => void;
 }
 
 /** Choose a game type, table size, stakes or buy-in, then sit down. */
-export function Lobby({ onPlay, onRules, onStats }: LobbyProps) {
+export function Lobby({ onPlay, onRules, onStats, onSettings, onTutorial }: LobbyProps) {
   const [mode, setMode] = useState<GameMode>('cash');
   const [size, setSize] = useState<TableSize>(6);
   const [stakes, setStakes] = useState<Blinds>(CASH_STAKES[0] ?? { small: 5, big: 10 });
@@ -145,9 +114,10 @@ export function Lobby({ onPlay, onRules, onStats }: LobbyProps) {
         ) : (
           <p className="text-sm text-ink-secondary">
             Everyone starts with {SNG_STARTING_STACK.toLocaleString('en-US')} chips. Entry is{' '}
-            {String(SNG_ENTRY_FEE)} chips, so the prize pool is {prizePool(tableSize).toLocaleString('en-US')}.
-            Blinds rise every {String(SNG_LEVEL_MS / 60_000)} minutes. The top three are paid 50%, 30% and
-            20%. The match ends when you are out or one player is left.
+            {String(SNG_ENTRY_FEE)} chips, so the prize pool is{' '}
+            {prizePool(tableSize).toLocaleString('en-US')}. Blinds rise every{' '}
+            {String(SNG_LEVEL_MS / 60_000)} minutes. The top three are paid 50%, 30% and 20%. The
+            match ends when you are out or one player is left.
           </p>
         )}
 
@@ -158,6 +128,12 @@ export function Lobby({ onPlay, onRules, onStats }: LobbyProps) {
             </Button>
             <Button variant="ghost" onClick={onStats}>
               Your stats
+            </Button>
+            <Button variant="ghost" onClick={onTutorial}>
+              Tutorial
+            </Button>
+            <Button variant="ghost" onClick={onSettings}>
+              Settings
             </Button>
           </div>
           <Button size="lg" onClick={sit}>

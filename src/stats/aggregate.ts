@@ -47,7 +47,8 @@ export const EMPTY_STATS: Stats = {
 };
 
 export function addHand(s: Stats, h: HandSummary): Stats {
-  const bestBeaten = h.category !== null && (s.bestCategory === null || h.category > s.bestCategory);
+  const bestBeaten =
+    h.category !== null && (s.bestCategory === null || h.category > s.bestCategory);
   return {
     ...s,
     hands: s.hands + 1,

@@ -1,18 +1,28 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { HandRankings } from './components/rankings/HandRankings';
 import { DEFAULT_CASH, type TableConfig } from './modes/config';
-import { GameScreen } from './screens/GameScreen';
 import { Lobby } from './screens/Lobby';
-import { SettingsScreen } from './screens/Settings';
-import { StatsScreen } from './screens/Stats';
 import { LESSONS, TUTORIAL_CONFIG } from './tutorial/lessons';
 import { useGameStore } from './store/game';
 import { useTutorial } from './store/tutorial';
 
 type Screen = 'lobby' | 'game' | 'stats' | 'settings' | 'tutorial';
 
-/** Top-level screen switch. The hash shortcuts #table and #tutorial open a screen straight away, for development and screenshots. */
-export default function App() {
+// Screens the player may not open in a session load on demand, which keeps the first download small.
+const GameScreen = lazy(() =>
+  import('./screens/GameScreen').then((m) => ({ default: m.GameScreen })),
+);
+const StatsScreen = lazy(() => import('./screens/Stats').then((m) => ({ default: m.StatsScreen })));
+const SettingsScreen = lazy(() =>
+  import('./screens/Settings').then((m) => ({ default: m.SettingsScreen })),
+);
+
+function ScreenFallback() {
+  return <p className="p-6 text-center text-ink-secondary">Loading…</p>;
+}
+
+/** The screen switch. The hash shortcuts #table and #tutorial open a screen straight away, for development and screenshots. */
+function Screens() {
   const [screen, setScreen] = useState<Screen>(() => {
     if (window.location.hash === '#table') {
       useGameStore.getState().setupTable(DEFAULT_CASH);
@@ -47,7 +57,6 @@ export default function App() {
 
   if (screen === 'stats') return <StatsScreen onBack={lobby} />;
   if (screen === 'settings') return <SettingsScreen onBack={lobby} />;
-
   if (screen === 'game') return <GameScreen onBack={lobby} />;
 
   if (screen === 'tutorial') {
@@ -89,5 +98,13 @@ export default function App() {
       />
       <HandRankings open={showRules} onClose={closeRules} />
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <Suspense fallback={<ScreenFallback />}>
+      <Screens />
+    </Suspense>
   );
 }

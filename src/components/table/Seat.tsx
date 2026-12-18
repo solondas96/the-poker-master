@@ -2,6 +2,8 @@ import { motion } from 'framer-motion';
 import type { Card } from '../../engine/cards';
 import { avatarFor } from '../../bots/personalities';
 import { formatChips } from './chips';
+import { AnimatedNumber } from '../ui/AnimatedNumber';
+import type { Mark } from './highlight';
 import { PlayingCard, type CardSize } from '../cards/PlayingCard';
 import { DealerButton } from './DealerButton';
 import { cn } from '../ui/cn';
@@ -23,6 +25,8 @@ export interface SeatProps {
   /** Seats in the top half put their cards below the avatar so the cards stay on the table. */
   readonly cardsBelow?: boolean;
   readonly isDealer?: boolean;
+  /** Showdown highlighting for this seat's hole cards. */
+  readonly holeMarks?: readonly Mark[];
 }
 
 /** A player's seat: avatar, name, stack and hole cards. The active seat glows gold. */
@@ -41,6 +45,7 @@ export function Seat({
   status,
   cardsBelow = false,
   isDealer = false,
+  holeMarks = [],
 }: SeatProps) {
   const avatar = avatarFor(name);
   const statusText = status ?? (!inHand ? 'Out' : allIn ? 'All-in' : folded ? 'Folded' : null);
@@ -57,7 +62,8 @@ export function Seat({
             card={card}
             faceUp={showCards && !folded}
             size={cardSize}
-            dimmed={folded}
+            dimmed={folded || holeMarks[i] === 'dim'}
+            highlighted={holeMarks[i] === 'best'}
             dealDelay={0.1 * (dealIndex + i)}
           />
         ))}
@@ -101,7 +107,11 @@ export function Seat({
         <div className="truncate text-xs font-semibold text-ink-primary">
           {isHero ? 'You' : name}
         </div>
-        <div className="chip-amount text-xs text-gold-light">{formatChips(stack)}</div>
+        <AnimatedNumber
+          value={stack}
+          format={formatChips}
+          className="chip-amount text-xs text-gold-light"
+        />
       </div>
 
       {cardsBelow && cards}

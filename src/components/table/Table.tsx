@@ -1,14 +1,20 @@
-import type { GameState } from '../../engine/types';
+import { memo, useEffect, useRef, useState } from 'react';
+import type { GameState, HandState } from '../../engine/types';
 import { potTotal } from '../../engine/reducer';
+import { feltBackground } from '../../design/themes';
+import { freshEventsOf } from '../../store/batch';
+import { SPEED_FACTOR, useSettings } from '../../store/settings';
+import type { CardSize } from '../cards/PlayingCard';
+import { ChipFlights, FLIGHT_MS } from './ChipFlights';
 import { ChipStack } from './ChipStack';
 import { CommunityCards } from './CommunityCards';
-import { Pot } from './Pot';
-import { Seat } from './Seat';
+import { chipFlights, type Flight, type FlightGeometry } from './flights';
 import { formatChips } from './chips';
+import { showdownMarks } from './highlight';
+import { Pot } from './Pot';
 import { relativeIndex, seatPositions, towardCentre } from './seatLayout';
-import type { CardSize } from '../cards/PlayingCard';
-import { feltBackground } from '../../design/themes';
-import { useSettings } from '../../store/settings';
+import { Seat } from './Seat';
+import { contenderSeats } from './runout';
 
 export interface TableProps {
   readonly state: GameState;
@@ -16,15 +22,71 @@ export interface TableProps {
   readonly heroSeat: number;
   /** Show every hand, not just the hero's. */
   readonly revealAll?: boolean;
+  /** How many board cards are face up. Defaults to all of them. */
+  readonly visibleBoard?: number;
 }
 
-/** The oval table: felt, rail, seats, bets, pot, board and dealer button. */
-export function Table({ state, heroSeat, revealAll = false }: TableProps) {
+/** Where things sit on the table, as percentages of the table's width and height. */
+function geometry(count: number, heroSeat: number): FlightGeometry {
+  const points = seatPositions(count);
+  const at = (seat: number) =>
+    points[relativeIndex(seat, heroSeat, count)] ?? { left: 50, top: 50 };
+  return {
+    seatPoint: at,
+    betPoint: (seat) => towardCentre(at(seat), 0.32),
+    potPoint: { left: 50, top: 50 },
+  };
+}
+
+/** True when the operating system asks for less motion. Safe where matchMedia does not exist. */
+function prefersReducedMotion(): boolean {
+  const query = (window as Partial<Window>).matchMedia;
+  return typeof query === 'function' && query('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Works out the chip movements each state change should show, and clears them once they have played. */
+function useChipFlights(state: GameState, heroSeat: number): Flight[] {
+  const prevRef = useRef<GameState | null>(null);
+  const [flights, setFlights] = useState<Flight[]>([]);
+  const speed = useSettings((s) => s.speed);
+  const count = state.players.length;
+
+  useEffect(() => {
+    const prev = prevRef.current;
+    prevRef.current = state;
+    const reduced = useSettings.getState().reducedMotion || prefersReducedMotion();
+    if (!prev || reduced) return;
+
+    const fresh = freshEventsOf(prev, state);
+    const next = chipFlights(prev.hand, state.hand, fresh, geometry(count, heroSeat));
+    if (next.length === 0) return;
+
+    setFlights(next);
+    const factor = SPEED_FACTOR[speed];
+    const end = Math.max(...next.map((f) => f.delay)) * factor + FLIGHT_MS * factor + 80;
+    const timer = setTimeout(() => {
+      setFlights([]);
+    }, end);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [state, count, heroSeat, speed]);
+
+  return flights;
+}
+
+/** The oval table: felt, rail, seats, bets, pot, board, chip movements and the dealer button. */
+function TableView({ state, heroSeat, revealAll = false, visibleBoard }: TableProps) {
   const felt = useSettings((s) => s.felt);
   const count = state.players.length;
   const points = seatPositions(count);
-  const hand = state.hand;
+  const hand: HandState | null = state.hand;
   const pot = hand ? potTotal(hand) : 0;
+  const board = hand?.board ?? [];
+  const visible = visibleBoard ?? board.length;
+  const marks = showdownMarks(hand);
+  const contenders = contenderSeats(hand);
+  const flights = useChipFlights(state, heroSeat);
   const shownSeats = new Set(
     hand?.events.flatMap((e) => (e.kind === 'showdown' ? [e.seat] : [])) ?? [],
   );
@@ -48,7 +110,7 @@ export function Table({ state, heroSeat, revealAll = false }: TableProps) {
 
       <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-3">
         <Pot amount={pot} />
-        <CommunityCards board={hand?.board ?? []} />
+        <CommunityCards board={board} visibleCount={visible} marks={marks.board} />
       </div>
 
       {state.players.map((player, seat) => {
@@ -58,7 +120,7 @@ export function Table({ state, heroSeat, revealAll = false }: TableProps) {
         const isDealer = hand !== null && hand.button === seat;
         const isActive = hand !== null && hand.status === 'betting' && hand.toAct === seat;
         const isHero = seat === heroSeat;
-        const showCards = isHero || revealAll || shownSeats.has(seat);
+        const showCards = isHero || revealAll || shownSeats.has(seat) || contenders.includes(seat);
         const streetBet = handSeat?.streetBet ?? 0;
         const bet = towardCentre(point, 0.32);
 
@@ -83,6 +145,7 @@ export function Table({ state, heroSeat, revealAll = false }: TableProps) {
                   dealIndex={relativeIndex(seat, heroSeat, count)}
                   cardsBelow={point.top < 50}
                   isDealer={isDealer}
+                  holeMarks={marks.seats.get(seat) ?? []}
                 />
               </div>
             </div>
@@ -101,6 +164,11 @@ export function Table({ state, heroSeat, revealAll = false }: TableProps) {
           </div>
         );
       })}
+
+      <ChipFlights flights={flights} />
     </div>
   );
 }
+
+/** Memoised: the table only redraws when the game state, the board reveal or the hero changes, not on every timer tick. */
+export const Table = memo(TableView);

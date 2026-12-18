@@ -1,61 +1,48 @@
 import { useCallback, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Button, Modal } from './components/ui';
+import { DEFAULT_CASH, type TableConfig } from './modes/config';
 import { GameScreen } from './screens/GameScreen';
+import { Lobby } from './screens/Lobby';
+import { useGameStore } from './store/game';
 
-type Screen = 'menu' | 'game';
+type Screen = 'lobby' | 'game';
 
-/** Top-level screen switch. Lobby, stats and settings screens arrive in later phases. */
+/** Top-level screen switch. Stats, settings and tutorial screens arrive in later phases. */
 export default function App() {
-  // #table opens a game straight away, which is handy for development and screenshots.
-  const [screen, setScreen] = useState<Screen>(() =>
-    window.location.hash === '#table' ? 'game' : 'menu',
-  );
+  // #table opens a cash game straight away, which is handy for development and screenshots.
+  const [screen, setScreen] = useState<Screen>(() => {
+    if (window.location.hash !== '#table') return 'lobby';
+    useGameStore.getState().setupTable(DEFAULT_CASH);
+    return 'game';
+  });
   const [showRules, setShowRules] = useState(false);
   const closeRules = useCallback(() => {
     setShowRules(false);
+  }, []);
+
+  const play = useCallback((config: TableConfig) => {
+    useGameStore.getState().setupTable(config);
+    setScreen('game');
   }, []);
 
   if (screen === 'game') {
     return (
       <GameScreen
         onBack={() => {
-          setScreen('menu');
+          setScreen('lobby');
         }}
       />
     );
   }
 
   return (
-    <main className="flex h-full flex-col items-center justify-center gap-8 p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="text-center"
-      >
-        <p className="text-xs uppercase tracking-[0.4em] text-gold-base">Play-money hold&apos;em</p>
-        <h1 className="mt-2 text-5xl font-bold text-gold-light sm:text-6xl">Royal Flush</h1>
-      </motion.div>
-
-      <div className="flex w-full max-w-xs flex-col gap-3">
-        <Button
-          size="lg"
-          onClick={() => {
-            setScreen('game');
-          }}
-        >
-          Play
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setShowRules(true);
-          }}
-        >
-          Hand rankings
-        </Button>
-      </div>
+    <>
+      <Lobby
+        onPlay={play}
+        onRules={() => {
+          setShowRules(true);
+        }}
+      />
 
       <Modal open={showRules} onClose={closeRules} title="Hand rankings">
         <ol className="space-y-1 text-ink-secondary">
@@ -76,6 +63,6 @@ export default function App() {
           </Button>
         </div>
       </Modal>
-    </main>
+    </>
   );
 }

@@ -9,6 +9,8 @@ import { useAutoNextHand } from '../hooks/useAutoNextHand';
 import { useTableAudio } from '../hooks/useTableAudio';
 import { useBotDriver } from '../hooks/useBotDriver';
 import { useHeroTurn } from '../hooks/useHeroTurn';
+import { MatchEnd } from '../components/hud/MatchEnd';
+import { describeTable } from '../modes/config';
 import { speakerOf, summarizeResult } from '../store/announce';
 import { HERO_SEAT, useGameStore } from '../store/game';
 import { type GameSpeed, useSettings } from '../store/settings';
@@ -31,6 +33,9 @@ export function GameScreen({ onBack }: GameScreenProps) {
   const startHand = useGameStore((s) => s.startHand);
   const heroTimeout = useGameStore((s) => s.heroTimeout);
   const rebuy = useGameStore((s) => s.rebuy);
+  const config = useGameStore((s) => s.config);
+  const match = useGameStore((s) => s.match);
+  const setupTable = useGameStore((s) => s.setupTable);
   const speed = useSettings((s) => s.speed);
   const setSpeed = useSettings((s) => s.setSpeed);
 
@@ -54,7 +59,10 @@ export function GameScreen({ onBack }: GameScreenProps) {
         <Button variant="ghost" size="sm" onClick={onBack}>
           ← Lobby
         </Button>
-        <h1 className="text-2xl text-gold-light">Royal Flush</h1>
+        <div className="text-center">
+          <h1 className="text-2xl text-gold-light">Royal Flush</h1>
+          <p className="text-xs text-ink-secondary">{describeTable(config)}</p>
+        </div>
         <div role="group" aria-label="Game speed" className="flex gap-1">
           {SPEEDS.map((s) => (
             <button
@@ -96,14 +104,28 @@ export function GameScreen({ onBack }: GameScreenProps) {
         <HandResult
           hand={hand}
           lines={summarizeResult(hand, speaker)}
-          heroBusted={heroStack === 0}
+          heroBusted={heroStack === 0 && config.mode === 'cash'}
           onRebuy={rebuy}
+          rebuyAmount={config.buyIn}
         />
       )}
 
       <ActionTimer deadline={heroDeadline} onExpire={heroTimeout} />
       <ActionBar />
       <TableEffects />
+
+      {match.over && match.place !== null && (
+        <MatchEnd
+          open
+          place={match.place}
+          size={config.size}
+          onLobby={onBack}
+          onAgain={() => {
+            setupTable(config);
+            startHand();
+          }}
+        />
+      )}
     </div>
   );
 }

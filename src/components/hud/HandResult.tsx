@@ -7,10 +7,12 @@ export interface HandResultProps {
   /** Shown when the hero is out of chips. */
   readonly heroBusted: boolean;
   readonly onRebuy: () => void;
+  /** Chips the rebuy button adds. */
+  readonly rebuyAmount: number;
 }
 
 /** Result panel shown when a hand is over: who won, with what, and a rebuy if the hero is out. */
-export function HandResult({ hand, lines, heroBusted, onRebuy }: HandResultProps) {
+export function HandResult({ hand, lines, heroBusted, onRebuy, rebuyAmount }: HandResultProps) {
   return (
     <div role="status" className="glass mx-auto w-full max-w-xl space-y-2 p-4 text-center">
       <p className="text-xs uppercase tracking-[0.3em] text-ink-secondary">
@@ -24,7 +26,7 @@ export function HandResult({ hand, lines, heroBusted, onRebuy }: HandResultProps
       {heroBusted && (
         <div className="pt-1">
           <p className="mb-2 text-sm text-ink-secondary">You are out of chips.</p>
-          <Button onClick={onRebuy}>Rebuy 1,000</Button>
+          <Button onClick={onRebuy}>Rebuy {rebuyAmount.toLocaleString('en-US')}</Button>
         </div>
       )}
     </div>

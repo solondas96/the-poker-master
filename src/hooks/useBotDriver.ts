@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { botDecision, needsEquity } from '../bots';
 import { equitySource } from '../bots/equityProvider';
-import { BOT_CONTEXTS, HERO_SEAT, turnKeyOf, useGameStore } from '../store/game';
+import { HERO_SEAT, turnKeyOf, useGameStore } from '../store/game';
 import { SPEED_FACTOR, useSettings } from '../store/settings';
 
 /**
@@ -16,7 +16,7 @@ export function useBotDriver(): void {
 
   useEffect(() => {
     if (toAct === null || toAct === HERO_SEAT) return;
-    const ctx = BOT_CONTEXTS[toAct];
+    const ctx = useGameStore.getState().botContexts[toAct];
     if (!ctx) return;
 
     let cancelled = false;

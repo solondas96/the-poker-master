@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { isRecord, safeStorage } from '../persistence/storage';
 
 export type GameSpeed = 'normal' | 'fast' | 'turbo';
 
@@ -26,33 +28,59 @@ export interface SettingsStore {
   setReducedMotion: (on: boolean) => void;
 }
 
-export const useSettings = create<SettingsStore>()((set) => ({
-  speed: 'normal',
-  sfxOn: true,
-  sfxVolume: 0.8,
-  musicOn: false,
-  haptics: true,
-  reactions: true,
-  reducedMotion: false,
-  setSpeed: (speed) => {
-    set({ speed });
-  },
-  setSfxOn: (sfxOn) => {
-    set({ sfxOn });
-  },
-  setSfxVolume: (volume) => {
-    set({ sfxVolume: Math.min(1, Math.max(0, volume)) });
-  },
-  setMusicOn: (musicOn) => {
-    set({ musicOn });
-  },
-  setHaptics: (haptics) => {
-    set({ haptics });
-  },
-  setReactions: (reactions) => {
-    set({ reactions });
-  },
-  setReducedMotion: (reducedMotion) => {
-    set({ reducedMotion });
-  },
-}));
+/** The part of the settings that is saved: the values, not the actions. */
+type PersistedSettings = Pick<
+  SettingsStore,
+  'speed' | 'sfxOn' | 'sfxVolume' | 'musicOn' | 'haptics' | 'reactions' | 'reducedMotion'
+>;
+
+export const SETTINGS_KEY = 'royal-flush:settings';
+
+export const useSettings = create<SettingsStore>()(
+  persist(
+    (set) => ({
+      speed: 'normal',
+      sfxOn: true,
+      sfxVolume: 0.8,
+      musicOn: false,
+      haptics: true,
+      reactions: true,
+      reducedMotion: false,
+      setSpeed: (speed) => {
+        set({ speed });
+      },
+      setSfxOn: (sfxOn) => {
+        set({ sfxOn });
+      },
+      setSfxVolume: (volume) => {
+        set({ sfxVolume: Math.min(1, Math.max(0, volume)) });
+      },
+      setMusicOn: (musicOn) => {
+        set({ musicOn });
+      },
+      setHaptics: (haptics) => {
+        set({ haptics });
+      },
+      setReactions: (reactions) => {
+        set({ reactions });
+      },
+      setReducedMotion: (reducedMotion) => {
+        set({ reducedMotion });
+      },
+    }),
+    {
+      name: SETTINGS_KEY,
+      version: 1,
+      storage: safeStorage<PersistedSettings>(isRecord),
+      partialize: (s) => ({
+        speed: s.speed,
+        sfxOn: s.sfxOn,
+        sfxVolume: s.sfxVolume,
+        musicOn: s.musicOn,
+        haptics: s.haptics,
+        reactions: s.reactions,
+        reducedMotion: s.reducedMotion,
+      }),
+    },
+  ),
+);

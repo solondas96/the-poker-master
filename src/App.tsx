@@ -3,9 +3,10 @@ import { Button, Modal } from './components/ui';
 import { DEFAULT_CASH, type TableConfig } from './modes/config';
 import { GameScreen } from './screens/GameScreen';
 import { Lobby } from './screens/Lobby';
+import { StatsScreen } from './screens/Stats';
 import { useGameStore } from './store/game';
 
-type Screen = 'lobby' | 'game';
+type Screen = 'lobby' | 'game' | 'stats';
 
 /** Top-level screen switch. Stats, settings and tutorial screens arrive in later phases. */
 export default function App() {
@@ -25,6 +26,16 @@ export default function App() {
     setScreen('game');
   }, []);
 
+  if (screen === 'stats') {
+    return (
+      <StatsScreen
+        onBack={() => {
+          setScreen('lobby');
+        }}
+      />
+    );
+  }
+
   if (screen === 'game') {
     return (
       <GameScreen
@@ -41,6 +52,9 @@ export default function App() {
         onPlay={play}
         onRules={() => {
           setShowRules(true);
+        }}
+        onStats={() => {
+          setScreen('stats');
         }}
       />
 

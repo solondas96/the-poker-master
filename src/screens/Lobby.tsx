@@ -18,6 +18,7 @@ import type { Blinds } from '../engine/types';
 export interface LobbyProps {
   readonly onPlay: (config: TableConfig) => void;
   readonly onRules: () => void;
+  readonly onStats: () => void;
 }
 
 interface ChoiceProps<T extends string | number> {
@@ -54,7 +55,7 @@ function Choice<T extends string | number>({ label, options, value, format, onCh
 }
 
 /** Choose a game type, table size, stakes or buy-in, then sit down. */
-export function Lobby({ onPlay, onRules }: LobbyProps) {
+export function Lobby({ onPlay, onRules, onStats }: LobbyProps) {
   const [mode, setMode] = useState<GameMode>('cash');
   const [size, setSize] = useState<TableSize>(6);
   const [stakes, setStakes] = useState<Blinds>(CASH_STAKES[0] ?? { small: 5, big: 10 });
@@ -151,9 +152,14 @@ export function Lobby({ onPlay, onRules }: LobbyProps) {
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <Button variant="ghost" onClick={onRules}>
-            Hand rankings
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={onRules}>
+              Hand rankings
+            </Button>
+            <Button variant="ghost" onClick={onStats}>
+              Your stats
+            </Button>
+          </div>
           <Button size="lg" onClick={sit}>
             {mode === 'cash' ? 'Sit down' : 'Register'}
           </Button>

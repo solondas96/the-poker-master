@@ -1,24 +1,24 @@
 import { useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button, Modal } from './components/ui';
-import { TablePreview } from './screens/TablePreview';
+import { GameScreen } from './screens/GameScreen';
 
-type Screen = 'menu' | 'table';
+type Screen = 'menu' | 'game';
 
-/** Top-level screen switch. Real screens (lobby, stats, settings) arrive in later phases. */
+/** Top-level screen switch. Lobby, stats and settings screens arrive in later phases. */
 export default function App() {
-  // #table opens the table preview directly, which is handy for development and screenshots.
+  // #table opens a game straight away, which is handy for development and screenshots.
   const [screen, setScreen] = useState<Screen>(() =>
-    window.location.hash === '#table' ? 'table' : 'menu',
+    window.location.hash === '#table' ? 'game' : 'menu',
   );
   const [showRules, setShowRules] = useState(false);
   const closeRules = useCallback(() => {
     setShowRules(false);
   }, []);
 
-  if (screen === 'table') {
+  if (screen === 'game') {
     return (
-      <TablePreview
+      <GameScreen
         onBack={() => {
           setScreen('menu');
         }}
@@ -42,7 +42,7 @@ export default function App() {
         <Button
           size="lg"
           onClick={() => {
-            setScreen('table');
+            setScreen('game');
           }}
         >
           Play

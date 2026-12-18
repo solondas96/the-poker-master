@@ -1,0 +1,105 @@
+import { useEffect } from 'react';
+import { ActionBar } from '../components/controls/ActionBar';
+import { ActionTimer } from '../components/hud/ActionTimer';
+import { HandResult } from '../components/hud/HandResult';
+import { Table } from '../components/table';
+import { Button } from '../components/ui';
+import { useAutoNextHand } from '../hooks/useAutoNextHand';
+import { useBotDriver } from '../hooks/useBotDriver';
+import { useHeroTurn } from '../hooks/useHeroTurn';
+import { speakerOf, summarizeResult } from '../store/announce';
+import { HERO_SEAT, useGameStore } from '../store/game';
+import { type GameSpeed, useSettings } from '../store/settings';
+
+const SPEEDS: readonly { readonly key: GameSpeed; readonly label: string }[] = [
+  { key: 'normal', label: 'Normal' },
+  { key: 'fast', label: 'Fast' },
+  { key: 'turbo', label: 'Turbo' },
+];
+
+export interface GameScreenProps {
+  readonly onBack: () => void;
+}
+
+/** A live game against the bots: the table, the hero's controls, the timer and the log. */
+export function GameScreen({ onBack }: GameScreenProps) {
+  const game = useGameStore((s) => s.game);
+  const heroDeadline = useGameStore((s) => s.heroDeadline);
+  const log = useGameStore((s) => s.log);
+  const startHand = useGameStore((s) => s.startHand);
+  const heroTimeout = useGameStore((s) => s.heroTimeout);
+  const rebuy = useGameStore((s) => s.rebuy);
+  const speed = useSettings((s) => s.speed);
+  const setSpeed = useSettings((s) => s.setSpeed);
+
+  useBotDriver();
+  useHeroTurn();
+  useAutoNextHand();
+
+  useEffect(() => {
+    startHand();
+  }, [startHand]);
+
+  const hand = game.hand;
+  const speaker = speakerOf(game.players, HERO_SEAT);
+  const heroStack = game.players[HERO_SEAT]?.stack ?? 0;
+  const recent = log.slice(-3);
+
+  return (
+    <div className="flex min-h-full flex-col gap-4 p-3 sm:p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <Button variant="ghost" size="sm" onClick={onBack}>
+          ← Lobby
+        </Button>
+        <h1 className="text-2xl text-gold-light">Royal Flush</h1>
+        <div role="group" aria-label="Game speed" className="flex gap-1">
+          {SPEEDS.map((s) => (
+            <button
+              key={s.key}
+              type="button"
+              aria-pressed={speed === s.key}
+              onClick={() => {
+                setSpeed(s.key);
+              }}
+              className={
+                speed === s.key
+                  ? 'rounded-pill bg-gold-base/25 px-3 py-1 text-xs font-semibold text-gold-light'
+                  : 'rounded-pill px-3 py-1 text-xs font-semibold text-ink-secondary hover:text-ink-primary'
+              }
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <Table state={game} heroSeat={HERO_SEAT} />
+
+      <div
+        aria-live="polite"
+        className="mx-auto min-h-[2.5rem] max-w-xl text-center text-sm text-ink-secondary"
+      >
+        {recent.map((line, i) => (
+          <p
+            key={`${String(i)}-${line}`}
+            className={i === recent.length - 1 ? 'text-ink-primary' : 'opacity-60'}
+          >
+            {line}
+          </p>
+        ))}
+      </div>
+
+      {hand?.status === 'complete' && (
+        <HandResult
+          hand={hand}
+          lines={summarizeResult(hand, speaker)}
+          heroBusted={heroStack === 0}
+          onRebuy={rebuy}
+        />
+      )}
+
+      <ActionTimer deadline={heroDeadline} onExpire={heroTimeout} />
+      <ActionBar />
+    </div>
+  );
+}

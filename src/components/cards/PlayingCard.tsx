@@ -5,6 +5,7 @@ import { motion as motionTokens } from '../../design/tokens';
 import { cn } from '../ui/cn';
 import { describeCard, RANK_LABEL, SUIT_SYMBOL } from './describe';
 import { CARD_BACKS, suitColour } from '../../design/themes';
+import { isCourt, pipLayout } from './faces';
 import { useSettings } from '../../store/settings';
 
 export type CardSize = 'sm' | 'md' | 'lg';
@@ -75,36 +76,72 @@ export function PlayingCard({
   );
 }
 
+/** The front of a card: corner indices, pips for number cards, a large symbol for the ace, and a framed letter for each court card. */
 function CardFace({ card }: { readonly card: Card }) {
   const fourColour = useSettings((s) => s.fourColour);
   const colour = suitColour(card.suit, fourColour);
   const label = RANK_LABEL[card.rank];
   const symbol = SUIT_SYMBOL[card.suit];
+  const pips = pipLayout(card.rank);
+  const pipSize = pips.length >= 8 ? 14 : 18;
+  const font = '-apple-system, BlinkMacSystemFont, system-ui, sans-serif';
   return (
     <svg viewBox="0 0 100 140" className="h-full w-full drop-shadow-card" aria-hidden>
-      <rect x="1" y="1" width="98" height="138" rx="9" fill="#FAF8F3" stroke="#D9D2C2" />
-      <g
-        fill={colour}
-        fontFamily="-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-        fontWeight="700"
-      >
-        <text x="9" y="24" fontSize="19">
+      <rect x="1" y="1" width="98" height="138" rx="10" fill="#FAF8F3" stroke="#D9D2C2" />
+      <g fill={colour} fontFamily={font} fontWeight="600">
+        <text x="10" y="24" fontSize="17">
           {label}
         </text>
-        <text x="9" y="41" fontSize="16">
+        <text x="10" y="40" fontSize="14">
           {symbol}
         </text>
         <g transform="rotate(180 50 70)">
-          <text x="9" y="24" fontSize="19">
+          <text x="10" y="24" fontSize="17">
             {label}
           </text>
-          <text x="9" y="41" fontSize="16">
+          <text x="10" y="40" fontSize="14">
             {symbol}
           </text>
         </g>
-        <text x="50" y="88" fontSize="46" textAnchor="middle">
-          {symbol}
-        </text>
+        {card.rank === 14 && (
+          <text x="50" y="86" fontSize="50" textAnchor="middle">
+            {symbol}
+          </text>
+        )}
+        {pips.map((pip, i) => (
+          <text
+            key={i}
+            x={pip.x}
+            y={pip.y}
+            fontSize={pipSize}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            transform={pip.y > 70 ? `rotate(180 ${String(pip.x)} ${String(pip.y)})` : undefined}
+          >
+            {symbol}
+          </text>
+        ))}
+        {isCourt(card.rank) && (
+          <g>
+            <rect
+              x="22"
+              y="32"
+              width="56"
+              height="76"
+              rx="6"
+              fill={colour}
+              fillOpacity="0.07"
+              stroke={colour}
+              strokeOpacity="0.35"
+            />
+            <text x="50" y="80" fontSize="42" textAnchor="middle" dominantBaseline="middle">
+              {label}
+            </text>
+            <text x="50" y="100" fontSize="18" textAnchor="middle" dominantBaseline="middle">
+              {symbol}
+            </text>
+          </g>
+        )}
       </g>
     </svg>
   );

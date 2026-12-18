@@ -3,7 +3,6 @@ import { legalActions, type LegalActions } from '../../engine/betting';
 import { potTotal } from '../../engine/reducer';
 import { HERO_SEAT, turnKeyOf, useGameStore, type PreAction } from '../../store/game';
 import { formatChips } from '../table/chips';
-import { Button } from '../ui/Button';
 import { cn } from '../ui/cn';
 import { amountToAction, clampTo, PRESET_LABEL, presetTarget, type PresetKey } from './betMath';
 
@@ -31,7 +30,7 @@ export function ActionBar() {
   return (
     <section
       aria-label="Your actions"
-      className="glass mx-auto w-full max-w-xl space-y-3 p-3 sm:p-4"
+      className="mx-auto w-full max-w-xl space-y-4 rounded-xl bg-night-800/90 p-4 shadow-panel backdrop-blur-2xl"
     >
       {legal && hand ? (
         <ActiveControls
@@ -41,7 +40,7 @@ export function ActionBar() {
           currentBet={hand.currentBet}
         />
       ) : (
-        <p className="text-center text-sm text-ink-secondary" aria-live="polite">
+        <p className="text-center text-subhead text-ink-secondary" aria-live="polite">
           {hand?.status === 'complete'
             ? 'Hand over. The next one is dealt shortly.'
             : actorName
@@ -63,10 +62,10 @@ export function ActionBar() {
                 setPreAction(on ? null : p.key);
               }}
               className={cn(
-                'rounded-pill border px-3 py-1.5 text-xs font-semibold transition-colors',
+                'rounded-pill px-3 py-1.5 text-footnote font-medium transition-colors',
                 on
-                  ? 'border-gold-base bg-gold-base/25 text-gold-light'
-                  : 'border-white/15 bg-white/5 text-ink-secondary hover:text-ink-primary',
+                  ? 'bg-gold-base/20 text-gold-light'
+                  : 'bg-night-700 text-ink-secondary hover:text-ink-primary',
               )}
             >
               {p.label}
@@ -139,7 +138,7 @@ function ActiveControls({ legal, potSize, currentBet }: ActiveProps) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-footnote text-ink-secondary">
         <span>
           To call <span className="chip-amount text-ink-primary">{formatChips(toCall)}</span>
         </span>
@@ -174,7 +173,7 @@ function ActiveControls({ legal, potSize, currentBet }: ActiveProps) {
               onChange={(e) => {
                 setAmount(Number(e.target.value));
               }}
-              className="chip-amount w-24 rounded-md border border-white/15 bg-night-900/70 px-2 py-1 text-right text-sm text-gold-light"
+              className="chip-amount w-32 bg-transparent text-right text-title2 text-ink-primary outline-none"
             />
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -187,7 +186,7 @@ function ActiveControls({ legal, potSize, currentBet }: ActiveProps) {
                   onClick={() => {
                     setAmount(target);
                   }}
-                  className="rounded-pill border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-ink-primary hover:bg-white/10"
+                  className="rounded-pill bg-night-700 px-3 py-1 text-footnote font-medium text-ink-primary hover:bg-night-600"
                 >
                   {PRESET_LABEL[key]}
                 </button>
@@ -198,23 +197,32 @@ function ActiveControls({ legal, potSize, currentBet }: ActiveProps) {
       )}
 
       <div className="grid grid-cols-3 gap-2">
-        <Button variant="danger" onClick={fold} className="w-full">
+        <button
+          type="button"
+          onClick={fold}
+          className="h-12 rounded-md bg-night-700 text-headline font-semibold text-status-danger transition-colors hover:bg-night-600"
+        >
           Fold
-        </Button>
-        <Button
-          variant="secondary"
+        </button>
+        <button
+          type="button"
           onClick={checkOrCall}
           disabled={!legal.canCheck && !legal.canCall}
-          className="w-full"
+          className="h-12 rounded-md bg-night-700 text-headline font-semibold text-ink-primary transition-colors hover:bg-night-600 disabled:opacity-40"
         >
           {callLabel}
-        </Button>
-        <Button variant="primary" onClick={submitRaise} disabled={!canRaise} className="w-full">
+        </button>
+        <button
+          type="button"
+          onClick={submitRaise}
+          disabled={!canRaise}
+          className="h-12 rounded-md bg-gold-base text-headline font-semibold text-night-900 transition-colors hover:brightness-110 disabled:opacity-40"
+        >
           {canRaise ? raiseLabel : 'Raise'}
-        </Button>
+        </button>
       </div>
       {legal.canAllIn && (
-        <p className="text-center text-caption text-ink-muted">
+        <p className="hidden text-center text-caption text-ink-muted md:block">
           Keys: F fold · C check/call · R raise · A all-in · Enter confirms
         </p>
       )}

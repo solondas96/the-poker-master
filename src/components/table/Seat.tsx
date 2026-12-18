@@ -84,7 +84,7 @@ export function Seat({
       <motion.div
         className={cn(
           'relative rounded-full p-[3px] transition-shadow',
-          isActive ? 'bg-gold-light shadow-glowGold' : 'bg-white/10',
+          isActive ? 'bg-gold-base' : 'bg-night-600',
         )}
         animate={isActive ? { scale: [1, 1.05, 1] } : { scale: 1 }}
         transition={
@@ -103,14 +103,14 @@ export function Seat({
         {isDealer && <DealerButton className="absolute -right-3 -top-2" />}
       </motion.div>
 
-      <div className="glass w-full px-1.5 py-1 text-center">
-        <div className="truncate text-xs font-semibold text-ink-primary">
+      <div className="w-full rounded-pill bg-night-800/90 px-2 py-1 text-center shadow-card backdrop-blur-xl">
+        <div className="truncate text-footnote font-semibold text-ink-primary">
           {isHero ? 'You' : name}
         </div>
         <AnimatedNumber
           value={stack}
           format={formatChips}
-          className="chip-amount text-xs text-gold-light"
+          className="chip-amount text-footnote text-gold-light"
         />
       </div>
 

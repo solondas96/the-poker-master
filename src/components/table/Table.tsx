@@ -100,11 +100,11 @@ function TableView({ state, heroSeat, revealAll = false, visibleBoard }: TablePr
     >
       <div
         aria-hidden
-        className="absolute inset-0 rounded-[50%] bg-rail-leather shadow-panel ring-1 ring-gold-deep/60"
+        className="absolute inset-0 rounded-[50%] bg-rail-leather shadow-panel ring-1 ring-white/10"
       />
       <div
         aria-hidden
-        className="absolute inset-[3.5%] rounded-[50%] shadow-felt ring-1 ring-gold-base/40"
+        className="absolute inset-[3.5%] rounded-[50%] shadow-felt ring-1 ring-white/10"
         style={{ background: feltBackground(felt) }}
       />
 

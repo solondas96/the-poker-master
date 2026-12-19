@@ -60,7 +60,7 @@ export function PlayingCard({
         className="relative h-full w-full"
         style={{ transformStyle: 'preserve-3d' }}
         animate={{ rotateY: faceUp ? 0 : 180 }}
-        transition={{ duration: motionTokens.deal / 1000, ease: 'easeInOut', delay: dealDelay }}
+        transition={{ ...motionTokens.springSnappy, delay: dealDelay }}
       >
         <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden' }}>
           <CardFace card={card} />

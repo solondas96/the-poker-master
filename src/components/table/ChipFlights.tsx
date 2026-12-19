@@ -6,6 +6,9 @@ import type { Flight } from './flights';
 /** How long one stack of chips takes to slide, before the game-speed setting is applied. */
 export const FLIGHT_MS = 600;
 
+/** Fast start, long soft landing: chips leave the seat briskly and settle into the bet spot. */
+const CHIP_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 /** Chip stacks sliding between seats, bet spots and the pot. Purely decorative: it never blocks clicks. */
 export function ChipFlights({ flights }: { readonly flights: readonly Flight[] }) {
   const speed = useSettings((s) => s.speed);
@@ -25,7 +28,14 @@ export function ChipFlights({ flights }: { readonly flights: readonly Flight[] }
           transition={{
             duration: (FLIGHT_MS * factor) / 1000,
             delay: (f.delay * factor) / 1000,
-            ease: 'easeInOut',
+            ease: CHIP_EASE,
+            // Fade in quickly at the seat, hold, and fade out only on arrival.
+            opacity: {
+              duration: (FLIGHT_MS * factor) / 1000,
+              delay: (f.delay * factor) / 1000,
+              times: [0, 0.12, 0.8, 1],
+              ease: 'linear',
+            },
           }}
         >
           <ChipStack amount={f.amount} maxDiscs={2} />

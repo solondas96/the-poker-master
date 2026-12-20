@@ -7,6 +7,7 @@ import type { Mark } from './highlight';
 import { PlayingCard, type CardSize } from '../cards/PlayingCard';
 import { DealerButton } from './DealerButton';
 import { cn } from '../ui/cn';
+import type { CardPlacement } from './seatLayout';
 
 export interface SeatProps {
   readonly name: string;
@@ -22,8 +23,8 @@ export interface SeatProps {
   readonly cardSize?: CardSize;
   readonly dealIndex: number;
   readonly status?: string;
-  /** Seats in the top half put their cards below the avatar so the cards stay on the table. */
-  readonly cardsBelow?: boolean;
+  /** Where the hole cards sit: above or below the plate, or in a column beside it. */
+  readonly placement?: CardPlacement;
   readonly isDealer?: boolean;
   /** Showdown highlighting for this seat's hole cards. */
   readonly holeMarks?: readonly Mark[];
@@ -43,7 +44,7 @@ export function Seat({
   cardSize = 'sm',
   dealIndex,
   status,
-  cardsBelow = false,
+  placement = 'above',
   isDealer = false,
   holeMarks = [],
 }: SeatProps) {
@@ -52,9 +53,10 @@ export function Seat({
   const label = [isHero ? 'You' : name, `stack ${formatChips(stack)}`, statusText]
     .filter(Boolean)
     .join(', ');
+  const beside = placement === 'left' || placement === 'right';
 
   const cards = (
-    <div className="flex min-h-[3.5rem] -space-x-4">
+    <div className={cn('flex', beside ? 'flex-col -space-y-10' : 'min-h-[3.5rem] -space-x-4')}>
       {inHand &&
         hole.map((card, i) => (
           <PlayingCard
@@ -70,17 +72,8 @@ export function Seat({
     </div>
   );
 
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      aria-current={isActive ? 'true' : undefined}
-      className={cn(
-        'flex w-20 flex-col items-center gap-1 sm:w-28',
-        (folded || !inHand) && 'opacity-60',
-      )}
-    >
-      {!cardsBelow && cards}
+  const plate = (
+    <div className="flex w-20 flex-col items-center gap-1 sm:w-28">
       <motion.div
         className={cn(
           'relative rounded-full p-[3px] transition-shadow',
@@ -114,12 +107,29 @@ export function Seat({
         />
       </div>
 
-      {cardsBelow && cards}
       {statusText && (
         <div className="text-caption font-semibold uppercase tracking-wider text-ink-secondary">
           {statusText}
         </div>
       )}
+    </div>
+  );
+
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      aria-current={isActive ? 'true' : undefined}
+      className={cn(
+        beside ? 'flex items-center gap-2' : 'flex flex-col items-center gap-1',
+        (folded || !inHand) && 'opacity-60',
+      )}
+    >
+      {placement === 'above' && cards}
+      {placement === 'left' && cards}
+      {plate}
+      {placement === 'right' && cards}
+      {placement === 'below' && cards}
     </div>
   );
 }

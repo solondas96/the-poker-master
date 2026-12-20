@@ -12,7 +12,7 @@ import { chipFlights, type Flight, type FlightGeometry } from './flights';
 import { formatChips } from './chips';
 import { showdownMarks } from './highlight';
 import { Pot } from './Pot';
-import { relativeIndex, seatPositions, towardCentre } from './seatLayout';
+import { cardPlacement, relativeIndex, seatPositions, towardCentre } from './seatLayout';
 import { Seat } from './Seat';
 import { contenderSeats } from './runout';
 
@@ -42,6 +42,25 @@ function geometry(count: number, heroSeat: number): FlightGeometry {
 function prefersReducedMotion(): boolean {
   const query = (window as Partial<Window>).matchMedia;
   return typeof query === 'function' && query('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Whether the viewport is wide enough for side seats. Narrow where matchMedia does not exist. */
+function useWide(): boolean {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const query = (window as Partial<Window>).matchMedia;
+    if (typeof query !== 'function') return;
+    const media = query('(min-width: 640px)');
+    const onChange = (): void => {
+      setWide(media.matches);
+    };
+    onChange();
+    media.addEventListener('change', onChange);
+    return () => {
+      media.removeEventListener('change', onChange);
+    };
+  }, []);
+  return wide;
 }
 
 /** Works out the chip movements each state change should show, and clears them once they have played. */
@@ -87,6 +106,7 @@ function TableView({ state, heroSeat, revealAll = false, visibleBoard }: TablePr
   const marks = showdownMarks(hand);
   const contenders = contenderSeats(hand);
   const flights = useChipFlights(state, heroSeat);
+  const wide = useWide();
   const shownSeats = new Set(
     hand?.events.flatMap((e) => (e.kind === 'showdown' ? [e.seat] : [])) ?? [],
   );
@@ -143,7 +163,7 @@ function TableView({ state, heroSeat, revealAll = false, visibleBoard }: TablePr
                   showCards={showCards}
                   cardSize={cardSize}
                   dealIndex={relativeIndex(seat, heroSeat, count)}
-                  cardsBelow={point.top < 50}
+                  placement={cardPlacement(point, wide)}
                   isDealer={isDealer}
                   holeMarks={marks.seats.get(seat) ?? []}
                 />
